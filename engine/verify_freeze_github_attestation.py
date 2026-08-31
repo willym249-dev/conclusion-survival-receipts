@@ -255,6 +255,7 @@ def verify_freeze_github_attestation(
         "attestation_policy_satisfied": True,
         "archive_hash_before_verified": True,
         "archive_hash_after_verified": True,
+        "transparency_log_verified": True,
         "test_runner_injected": not using_builtin_runner,
         "built_in_cli_invoked": using_builtin_runner,
         "reason_codes": [] if live_authenticated else ["TEST_RUNNER_INJECTED"],
@@ -269,8 +270,8 @@ def verify_freeze_github_attestation(
         "run_invocation_uri": parsed.run_invocation_uri,
         "archive_sha256": parsed.subject_sha256,
         "certificate_sha256": parsed.certificate_sha256,
-        "timestamp_authority_timestamps": list(
-            parsed.timestamp_authority_timestamps
+        "transparency_log_timestamps": list(
+            parsed.transparency_log_timestamps
         ),
     }
 

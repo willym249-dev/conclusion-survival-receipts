@@ -1,12 +1,13 @@
 # Trusted Freeze and Separate-Execution Protocol
 
-Protocol implementation version: `0.1.0-draft`
+Protocol implementation version: `0.1.1-draft`
 
 Receipt schemas: `csp_trusted_freeze_v2`, `csp_trusted_execution_v2`, and
 `csp_execution_environment_v2`
 
 Current status: **INTERNAL BUILDER, BYTE VERIFIER, MATERIALIZER, AND FROZEN
-RUNNER IMPLEMENTED AND LOCALLY TESTED; NO LIVE GITHUB/SIGSTORE EXECUTION**.
+RUNNER IMPLEMENTED AND LOCALLY TESTED; ONE SUPERSEDED LIVE FREEZE ATTESTATION
+SCHEMA-PROBED; NO VERIFIED LIVE FREEZE/PRIMARY/REPEAT TRIPLET YET**.
 The local implementation can build deterministic evidence archives, reject
 unsafe archives, recompute their receipts and roots, materialize a verified
 payload-only staging tree, and run the registered profile through the frozen
@@ -15,6 +16,10 @@ identity, a hosted runner, or a separate external invocation. No approved
 public receipt repository, pinned live workflow commit, GitHub freeze
 attestation, pair of execution attestations, or externally authenticated run
 currently exists. Local evidence must never be described as attested evidence.
+A live `gh attestation verify --format json` schema probe has now established
+the timestamp shape emitted by the CLI for a verified GitHub artifact. That
+probe is schema evidence only, not a project-owned freeze/run receipt or a
+completed execution triplet.
 
 ## Purpose and trust boundary
 
@@ -23,7 +28,8 @@ twice. Complete proof under this protocol requires both layers:
 
 1. GitHub CLI and Sigstore evidence authenticate the exact archive subject,
    public repository, certificate workflow identity, pinned source/signer
-   commit, source ref, GitHub-hosted runner, run, and trusted timestamp.
+   commit, source ref, GitHub-hosted runner, run, and gh-verified Rekor
+   transparency-log timestamp.
 2. `engine/trusted_execution_archive.py` reads the real subject bytes and
    recomputes the exact allowlist, approved implementation hashes, roots,
    identity binding, receipts, output binding, and two-run equivalence.
@@ -223,6 +229,11 @@ or arbitrary caller variables. Only required operating-system bootstrap values
 and fixed deterministic Python controls are passed to child processes. A local
 invocation does not create external evidence.
 
+The exact `-E -S -s -B` flag sequence shown above remains part of the
+evaluator-owned command and profile digest. Substituting `-I -B`, omitting a
+flag, reordering the vector, changing the interpreter token, or adding an
+argument is a command mismatch even if Python would otherwise run.
+
 ## Execution archive receipts
 
 Each independent run preserves the raw freeze, implementation/input/request,
@@ -308,12 +319,77 @@ attempt, two local directories, or a copy does not qualify.
 The verifier requires distinct freeze/primary/repeat archive paths and
 subjects; different run archive digests, execution nonces, timestamps, and
 numeric run IDs; attempt `1`; `workflow_dispatch`; exact certificate
-identities; one pinned repository/commit/ref policy; hosted runners; trusted
-timestamp witnesses with freeze earlier than both runs; identical recomputed
-profile, identity, raw-freeze digest, semantic roots, locks, command, runtime,
-and gate binding; primary finish before repeat start; and nonces distinct from
-the freeze and one another. Missing or mismatched evidence blocks the gate. A
-local timestamp or caller-supplied `verified` field is not evidence.
+identities; one pinned repository/commit/ref policy; hosted runners; exact
+gh-verified Rekor transparency-log witnesses in the strict full sequence
+freeze, then primary, then repeat; identical recomputed profile, identity,
+raw-freeze digest, semantic roots, locks, command, runtime, and gate binding;
+primary finish before repeat start; and nonces distinct from the freeze and
+one another. Missing or mismatched evidence blocks the gate. A local timestamp
+or caller-supplied `verified` field is not evidence.
+
+## Live-observed Rekor chronology contract
+
+The live GitHub CLI JSON schema observed for a verified subject exposes
+chronology under each `verificationResult.verifiedTimestamps` array as a Rekor
+transparency-log record:
+
+```json
+{
+  "type": "Tlog",
+  "uri": "https://rekor.sigstore.dev",
+  "timestamp": "<RFC3339 instant>"
+}
+```
+
+The observed output did **not** contain a record whose type was
+`TimestampAuthority`. The protocol therefore does not require, infer, or claim
+an RFC 3161 timestamp-authority witness. It also does not relabel a Rekor log
+time as a timestamp-authority time.
+
+Chronology verification is fail-closed:
+
+1. `verifiedTimestamps` must be a nonempty array obtained from the successful
+   built-in `gh attestation verify --format json` result for the exact subject.
+2. Every record used as a chronology witness must have case-sensitive type
+   exactly `Tlog`, URI exactly `https://rekor.sigstore.dev`, and a nonempty
+   syntactically valid timezone-aware RFC3339 `timestamp`. Prefix matches,
+   alternate hosts, a trailing slash, query/fragment text, missing timezone,
+   naive local time, malformed text, and caller-supplied substitutes are
+   rejected. Unknown timestamp types cannot substitute for the required Rekor
+   witness.
+3. Each freeze, primary, and repeat subject must have at least one qualifying
+   Rekor witness. Timestamps are parsed as instants and compared in UTC; no
+   lexical string comparison is permitted.
+4. With multiple qualifying records, use the conservative bounds. The latest
+   freeze Rekor time must be strictly earlier than the earliest primary Rekor
+   time, and the latest primary Rekor time must be strictly earlier than the
+   earliest repeat Rekor time:
+
+   ```text
+   max(freeze_tlog_times) < min(primary_tlog_times)
+   max(primary_tlog_times) < min(repeat_tlog_times)
+   ```
+
+   Equality at either boundary blocks the gate. In particular, timestamps that
+   resolve to the same second fail even if the workflows may actually have run
+   sequentially; the verifier does not invent sub-second order. The separately
+   recomputed internal receipts must also show primary completion strictly
+   before repeat start.
+5. A missing exact record, empty array, wrong type or URI, invalid RFC3339
+   value, ambiguous ordering, or non-strict order is a verification failure;
+   there is no fallback to workflow wall-clock fields, receipt-written times,
+   artifact upload times, run URLs, unverified predicate values, or local file
+   timestamps.
+
+This Rekor evidence supports only transparency-log inclusion chronology for the
+verified subject. It is not an independent RFC 3161 time-stamp token, does not
+prove the exact moment computation began or ended, does not prove that no
+earlier private or unlogged execution occurred, and does not prevent a bad
+freeze-selection process by itself. The rule trusts GitHub CLI's signature and
+bundle verification, Sigstore/Rekor verification, the pinned trust policy, and
+the availability and behavior of the named Rekor service. Coarse timestamp
+precision can produce equal instants; the strict inequality deliberately
+blocks rather than guessing the real order.
 
 ## External verification command contract
 
@@ -334,7 +410,9 @@ The freeze uses the separately pinned `freeze.yml` identity. Evaluator policy
 supplies repository, workflows, commit, and ref. An evidence locator may supply
 only archive paths, subject digests, and run IDs. Shell exit zero is
 insufficient: the parser validates certificate and predicate facts, then the
-internal verifier checks the exact subject bytes.
+internal verifier checks the exact subject bytes. Its chronology parser uses
+only the exact Rekor `Tlog` records defined above; the absence of an RFC 3161
+`TimestampAuthority` record is not filled with a synthetic or local value.
 
 Offline preservation may retain the Sigstore bundle and trusted root for
 GitHub CLI bundle/custom-root verification. That does not by itself check

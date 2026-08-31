@@ -19,9 +19,9 @@ not authenticated model-provider responses.
 - Campaign: `technical-canary-20260831-v1`
 - Job profile: `conclusion_survival_pack_v1`
 - Profile contract SHA-256:
-  `dad25e7784ba7450ec754d0f3738fac96414407493c1fa130d4e0b5402fb69e7`
+  `41991368436cda9f0989e39817c2c0eb4ad38af8a37f43439f6b8aa392e587b2`
 - Protocol SHA-256:
-  `38599aee28725f52d370a0e9f2e6a779a0e1a8f042f889ef07cdb4a1e3e82e95`
+  `702b50f8ede9395e18f4451e7a733fae0b67ae0c4792cdc56a17b265d51d9f13`
 
 ## Proof order
 

@@ -39,6 +39,7 @@ MINIMUM_GH_VERSION = (2, 97, 0)
 PREDICATE_TYPE = "https://slsa.dev/provenance/v1"
 OIDC_ISSUER = "https://token.actions.githubusercontent.com"
 STATEMENT_TYPE = "https://in-toto.io/Statement/v1"
+REKOR_TLOG_URI = "https://rekor.sigstore.dev"
 MAX_CLI_OUTPUT_BYTES = 8 * 1024 * 1024
 MAX_ARCHIVE_BYTES = 512 * 1024 * 1024
 CLI_TIMEOUT_SECONDS = 120
@@ -183,8 +184,8 @@ class ParsedGitHubAttestation:
     run_invocation_uri: str
     subject_name: str
     subject_sha256: str
-    timestamp_authority_timestamps: tuple[str, ...]
-    timestamp_authority_values: tuple[datetime, ...]
+    transparency_log_timestamps: tuple[str, ...]
+    transparency_log_values: tuple[datetime, ...]
     certificate_sha256: str
 
 
@@ -237,14 +238,16 @@ def _required(value: Mapping[str, Any], fields: set[str], context: str) -> None:
 
 def _parse_rfc3339(value: Any, context: str) -> tuple[str, datetime]:
     if not isinstance(value, str) or not value:
-        _reject("TIMESTAMP_SCHEMA", context)
+        _reject("TRANSPARENCY_LOG_TIMESTAMP_SCHEMA", context)
     normalized = value[:-1] + "+00:00" if value.endswith("Z") else value
     try:
         parsed = datetime.fromisoformat(normalized)
     except ValueError as exc:
-        raise GitHubExecutionTripletError("TIMESTAMP_SCHEMA", context) from exc
+        raise GitHubExecutionTripletError(
+            "TRANSPARENCY_LOG_TIMESTAMP_SCHEMA", context
+        ) from exc
     if parsed.tzinfo is None or parsed.utcoffset() is None:
-        _reject("TIMESTAMP_SCHEMA", context)
+        _reject("TRANSPARENCY_LOG_TIMESTAMP_SCHEMA", context)
     return value, parsed
 
 
@@ -388,24 +391,29 @@ def build_gh_verify_argv(
 
 def _parse_timestamps(value: Any) -> tuple[tuple[str, ...], tuple[datetime, ...]]:
     if not isinstance(value, list) or not value:
-        _reject("VERIFIED_TIMESTAMPS_MISSING")
+        _reject("TRANSPARENCY_LOG_RECORDS_MISSING")
     parsed: list[tuple[str, datetime]] = []
     for index, raw_timestamp in enumerate(value):
         timestamp = _mapping(raw_timestamp, f"verifiedTimestamps[{index}]")
-        _required(timestamp, {"type", "timestamp"}, f"verifiedTimestamps[{index}]")
-        if timestamp.get("type") != "TimestampAuthority":
+        _required(timestamp, {"type"}, f"verifiedTimestamps[{index}]")
+        if timestamp.get("type") != "Tlog":
             continue
+        if set(timestamp) != {"type", "uri", "timestamp"}:
+            _reject(
+                "TRANSPARENCY_LOG_RECORD_SCHEMA",
+                f"verifiedTimestamps[{index}]",
+            )
+        if timestamp.get("uri") != REKOR_TLOG_URI:
+            _reject(
+                "TRANSPARENCY_LOG_URI",
+                f"verifiedTimestamps[{index}]",
+            )
         item = _parse_rfc3339(
             timestamp.get("timestamp"), f"verifiedTimestamps[{index}]"
         )
-        uri = timestamp.get("uri")
-        if uri is not None and (
-            not isinstance(uri, str) or not uri.startswith("https://") or "\x00" in uri
-        ):
-            _reject("TIMESTAMP_SCHEMA", f"verifiedTimestamps[{index}].uri")
         parsed.append(item)
     if not parsed:
-        _reject("TIMESTAMP_AUTHORITY_MISSING")
+        _reject("TRANSPARENCY_LOG_MISSING")
     unique = {text: value for text, value in parsed}
     ordered = sorted(unique.items(), key=lambda item: item[1])
     return tuple(item[0] for item in ordered), tuple(item[1] for item in ordered)
@@ -550,8 +558,8 @@ def parse_gh_attestation_output(
                 run_invocation_uri=run_uri,
                 subject_name=subject_name,
                 subject_sha256=subject_sha256,
-                timestamp_authority_timestamps=timestamps,
-                timestamp_authority_values=timestamp_values,
+                transparency_log_timestamps=timestamps,
+                transparency_log_values=timestamp_values,
                 certificate_sha256=certificate_sha256,
             )
         )
@@ -667,11 +675,15 @@ def verify_github_execution_triplet(
         _reject("RUN_IDS_NOT_DISTINCT")
     if len({item.subject_sha256 for item in attestations.values()}) != 3:
         _reject("ARCHIVE_DIGESTS_NOT_DISTINCT")
-    freeze_latest = max(attestations["freeze"].timestamp_authority_values)
-    primary_earliest = min(attestations["primary"].timestamp_authority_values)
-    repeat_earliest = min(attestations["repeat"].timestamp_authority_values)
-    if not (freeze_latest < primary_earliest and freeze_latest < repeat_earliest):
-        _reject("ATTESTATION_CHRONOLOGY")
+    freeze_latest = max(attestations["freeze"].transparency_log_values)
+    primary_earliest = min(attestations["primary"].transparency_log_values)
+    primary_latest = max(attestations["primary"].transparency_log_values)
+    repeat_earliest = min(attestations["repeat"].transparency_log_values)
+    if not (
+        freeze_latest < primary_earliest
+        and primary_latest < repeat_earliest
+    ):
+        _reject("TRANSPARENCY_LOG_CHRONOLOGY")
 
     try:
         internal_raw = trusted_execution_archive.verify_execution_archive_pair(
@@ -695,8 +707,8 @@ def verify_github_execution_triplet(
             "run_invocation_uri": item.run_invocation_uri,
             "archive_sha256": item.subject_sha256,
             "certificate_sha256": item.certificate_sha256,
-            "timestamp_authority_timestamps": list(
-                item.timestamp_authority_timestamps
+            "transparency_log_timestamps": list(
+                item.transparency_log_timestamps
             ),
         }
 
@@ -708,7 +720,8 @@ def verify_github_execution_triplet(
         "live_authenticated": live_authenticated,
         "attestation_policy_satisfied": True,
         "internal_execution_evidence_verified": True,
-        "timestamp_order_verified": True,
+        "transparency_log_order_verified": True,
+        "transparency_log_strict_order": "freeze<primary<repeat",
         "test_runner_injected": not using_builtin_runner,
         "built_in_cli_invoked": using_builtin_runner,
         "schema_observed_by_builtin_cli": using_builtin_runner,
