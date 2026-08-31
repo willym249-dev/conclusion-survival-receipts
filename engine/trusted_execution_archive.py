@@ -29,7 +29,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 
-PROTOCOL_VERSION = "0.1.1-draft"
+PROTOCOL_VERSION = "0.1.2-draft"
 FREEZE_SCHEMA = "csp_trusted_freeze_v2"
 EXECUTION_SCHEMA = "csp_trusted_execution_v2"
 ENVIRONMENT_SCHEMA = "csp_execution_environment_v2"
@@ -70,7 +70,7 @@ DEFAULT_COMMAND = (
 )
 JOB_PROFILE_CONCLUSION_SURVIVAL_PACK_V1 = "conclusion_survival_pack_v1"
 PROFILE_CONTRACT_SHA256 = (
-    "41991368436cda9f0989e39817c2c0eb4ad38af8a37f43439f6b8aa392e587b2"
+    "ca8dc064a79e323da0cfa9f154551dd72db3da937239f2e50f75e888c5f4ff8e"
 )
 
 
@@ -161,7 +161,7 @@ _JOB_PROFILES = {
             ),
         ),
         protocol_sha256=(
-            "702b50f8ede9395e18f4451e7a733fae0b67ae0c4792cdc56a17b265d51d9f13"
+            "237b5e4d834d9ba0d146fab6461aac7f4f367c292cf71db7089dfe1540ca60f1"
         ),
         python_version="Python 3.12.10",
         python_implementation="CPython",

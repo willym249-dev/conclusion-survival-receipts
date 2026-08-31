@@ -1,25 +1,25 @@
 # Trusted Freeze and Separate-Execution Protocol
 
-Protocol implementation version: `0.1.1-draft`
+Protocol implementation version: `0.1.2-draft`
 
 Receipt schemas: `csp_trusted_freeze_v2`, `csp_trusted_execution_v2`, and
 `csp_execution_environment_v2`
 
 Current status: **INTERNAL BUILDER, BYTE VERIFIER, MATERIALIZER, AND FROZEN
-RUNNER IMPLEMENTED AND LOCALLY TESTED; ONE SUPERSEDED LIVE FREEZE ATTESTATION
-SCHEMA-PROBED; NO VERIFIED LIVE FREEZE/PRIMARY/REPEAT TRIPLET YET**.
+RUNNER IMPLEMENTED AND LOCALLY TESTED; ONE PUBLIC SYNTHETIC
+FREEZE/PRIMARY/REPEAT TRIPLET VERIFIED FOR THE PREVIOUS PROTOCOL RELEASE;
+EVERY NEW PROTOCOL DIGEST STILL REQUIRES ITS OWN FRESH TRIPLET**.
 The local implementation can build deterministic evidence archives, reject
 unsafe archives, recompute their receipts and roots, materialize a verified
 payload-only staging tree, and run the registered profile through the frozen
 dispatcher. Those checks do not authenticate GitHub, Sigstore, a workflow
-identity, a hosted runner, or a separate external invocation. No approved
-public receipt repository, pinned live workflow commit, GitHub freeze
-attestation, pair of execution attestations, or externally authenticated run
-currently exists. Local evidence must never be described as attested evidence.
-A live `gh attestation verify --format json` schema probe has now established
-the timestamp shape emitted by the CLI for a verified GitHub artifact. That
-probe is schema evidence only, not a project-owned freeze/run receipt or a
-completed execution triplet.
+identity, a hosted runner, or a separate external invocation. Local evidence
+must never be described as attested evidence. Protocol release `0.1.1-draft`
+was exercised by the public synthetic triplet at GitHub runs `33440182849`,
+`33440656141`, and `33440782012`; the separately preserved live receipt is
+the release-specific evidence. That technical canary is not customer,
+provider-review, generic-holdout, demand, payment, deployment, or revenue
+proof, and it does not authenticate a later protocol digest by inheritance.
 
 ## Purpose and trust boundary
 
@@ -82,8 +82,11 @@ JSON may not extend the registry.
 
 1. The evaluator requires GitHub CLI `2.97.0` or newer.
 2. The receipt repository must be public, dedicated, and owner-approved.
-3. Its protected branch must contain reviewed `freeze.yml` and `execute.yml`
-   at one accepted commit.
+3. One owner-approved exact source ref must select reviewed `freeze.yml` and
+   `execute.yml` at one accepted commit. A branch ref should be protected. A
+   tag ref is acceptable only when evaluator policy separately pins both the
+   full commit digest and exact tag ref; moving the tag cannot change the
+   accepted commit.
 4. Every action must use a full 40-hex commit digest; mutable tags are invalid.
 5. Both workflows must use `windows-2025`, minimum permissions, and
    GitHub-hosted runners. Self-hosted runners are forbidden.
@@ -397,11 +400,11 @@ Trusted checkout code runs the equivalent of:
 
 ```powershell
 gh attestation verify .\run.evidence.zip -R OWNER/REPO `
-  --cert-identity "https://github.com/OWNER/REPO/.github/workflows/execute.yml@refs/heads/main" `
+  --cert-identity "https://github.com/OWNER/REPO/.github/workflows/execute.yml@PINNED_SOURCE_REF" `
   --predicate-type "https://slsa.dev/provenance/v1" `
   --source-digest PINNED_COMMIT_SHA `
   --signer-digest PINNED_COMMIT_SHA `
-  --source-ref refs/heads/main `
+  --source-ref PINNED_SOURCE_REF `
   --deny-self-hosted-runners `
   --format json
 ```

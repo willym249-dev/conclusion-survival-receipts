@@ -19,9 +19,15 @@ not authenticated model-provider responses.
 - Campaign: `technical-canary-20260831-v1`
 - Job profile: `conclusion_survival_pack_v1`
 - Profile contract SHA-256:
-  `41991368436cda9f0989e39817c2c0eb4ad38af8a37f43439f6b8aa392e587b2`
+  `ca8dc064a79e323da0cfa9f154551dd72db3da937239f2e50f75e888c5f4ff8e`
 - Protocol SHA-256:
-  `702b50f8ede9395e18f4451e7a733fae0b67ae0c4792cdc56a17b265d51d9f13`
+  `237b5e4d834d9ba0d146fab6461aac7f4f367c292cf71db7089dfe1540ca60f1`
+
+The [live receipt](LIVE_EXECUTION_RECEIPT.md) preserves the cryptographically
+verified v2 triplet, its frozen ref-policy deviation, and why its pre-run status
+text could not be edited. That prior triplet does not authenticate the v3
+protocol/profile digests above; v3 requires its own fresh freeze, primary, and
+repeat attestations.
 
 ## Proof order
 

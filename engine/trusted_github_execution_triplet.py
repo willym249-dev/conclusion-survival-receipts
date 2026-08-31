@@ -23,6 +23,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import stat
 import subprocess
 from collections.abc import Callable, Mapping, Sequence
@@ -284,6 +285,28 @@ def _path_digest(path_value: Path | str, context: str) -> tuple[Path, str]:
     return path, digest.hexdigest()
 
 
+def resolve_gh_executable() -> str:
+    """Resolve `gh` once and reject a checkout-local executable."""
+
+    candidate = shutil.which("gh")
+    if not isinstance(candidate, str) or not candidate:
+        _reject("GH_EXECUTABLE_NOT_FOUND")
+    try:
+        executable = Path(candidate).resolve(strict=True)
+        checkout = Path.cwd().resolve(strict=True)
+    except OSError as exc:
+        raise GitHubExecutionTripletError("GH_EXECUTABLE_RESOLUTION") from exc
+    if not executable.is_file():
+        _reject("GH_EXECUTABLE_RESOLUTION")
+    try:
+        executable.relative_to(checkout)
+    except ValueError:
+        pass
+    else:
+        _reject("GH_EXECUTABLE_UNTRUSTED_LOCATION")
+    return str(executable)
+
+
 def _default_runner(
     argv: Sequence[str], timeout_seconds: int, maximum_bytes: int
 ) -> CommandResult:
@@ -291,9 +314,12 @@ def _default_runner(
         not isinstance(item, str) or not item for item in argv
     ):
         _reject("RUNNER_CONTRACT", "argv")
+    if argv[0] != "gh":
+        _reject("RUNNER_CONTRACT", "executable")
+    resolved_argv = [resolve_gh_executable(), *argv[1:]]
     try:
         completed = subprocess.run(
-            list(argv),
+            resolved_argv,
             shell=False,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,

@@ -33,6 +33,7 @@ from trusted_github_execution_triplet import (
     ReceiptArtifact,
     build_gh_verify_argv,
     parse_gh_attestation_output,
+    resolve_gh_executable,
 )
 
 
@@ -125,9 +126,15 @@ def _default_runner(
         not isinstance(item, str) or not item for item in argv
     ):
         _reject("RUNNER_CONTRACT", "argv")
+    if argv[0] != "gh":
+        _reject("RUNNER_CONTRACT", "executable")
+    try:
+        resolved_argv = [resolve_gh_executable(), *argv[1:]]
+    except GitHubExecutionTripletError as exc:
+        raise FreezeGitHubAttestationError(exc.reason_code, exc.detail) from exc
     try:
         completed = subprocess.run(
-            list(argv),
+            resolved_argv,
             shell=False,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
