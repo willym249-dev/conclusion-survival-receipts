@@ -1,0 +1,11 @@
+[
+  {
+    "category": "A",
+    "column": "preference",
+    "domain": "product_research",
+    "id": "concept_a_leads",
+    "label": "Concept A is preferred by a majority",
+    "threshold": 0.5,
+    "type": "category_share_above"
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "claim_count": 1,
+  "claims_sha256": "641a759a3964464dba59f97d7955af38a4fff616fbe5199d7d5cf9a09d434bf8",
+  "engine_version": "0.2.2",
+  "output_hashes": {
+    "annotated_responses_sha256": "6fe33f2e3b0510664138aa6fa3278e374e336bf398ef26912b38edc40d5793fc",
+    "conclusion_results_sha256": "1a66859657d3960d1dffea941a0bddadcf3241b0bd0af1cfd5fd2109b638618b",
+    "decision_receipt_sha256": "a7337b371a25028a21f797a743c37d87f0ec4ce1d5be550fb28e28c0aa5b4ded"
+  },
+  "outputs": {
+    "annotated_responses": "annotated_responses.csv",
+    "conclusion_results": "conclusion_results.json",
+    "decision_receipt": "decision_receipt.md"
+  },
+  "response_count": 40,
+  "survey_sha256": "a08212995f8b60a44ead50e8293029f808221f51b1888ab9e37a658ae56b331c"
+}

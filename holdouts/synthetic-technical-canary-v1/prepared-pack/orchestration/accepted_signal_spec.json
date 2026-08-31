@@ -1,0 +1,60 @@
+{
+  "challenge_sha256": "275db3f64d34ac91af7050299b3bd98dd63f7250109f954c028a9f08e6d02042",
+  "contract_version": "0.2.2",
+  "full_normalized_bundle_sha256": "444e9f12fa627a71d35e4423297922b13cbdabeed27aa5d3f45d33cde6340003",
+  "orchestrator_version": "0.2.2",
+  "proposal_sha256": "2ac6d40b0fb9411c4d544a3703f81072cafcc3b0383ae010c58d1772d58c6495",
+  "review_projection_hashes": {
+    "claims_sha256": "e1b8e227d99f899c1cdb74d43618fd6aec1ddfd37b448e4cb1c82d3866e872f4",
+    "codebook_sha256": "9cb1bb082a75f26e98653b30de1962721b82949f70f0de407d1668cb366b50fa",
+    "responses_sha256": "91c1d22ecfa606372728f64ca58addf5c0a9605d974babf20a772b402002123c"
+  },
+  "review_projection_sha256": "aae3e6c6094dd00a0010711021d6a6512ce43b61985c5c9f27b9f56cc654e992",
+  "signals": [
+    {
+      "fixed_risk_increment": 0.35,
+      "operator": "equals",
+      "signal_id": "attention_pass",
+      "source_column": "attention_item",
+      "unit": null,
+      "value": 3
+    },
+    {
+      "fixed_risk_increment": 0.25,
+      "operator": "identity",
+      "signal_id": "duration_seconds",
+      "source_column": "elapsed",
+      "unit": "seconds",
+      "value": null
+    },
+    {
+      "fixed_risk_increment": 0.15,
+      "operator": "identity",
+      "signal_id": "straightline_ratio",
+      "source_column": "straightline",
+      "unit": null,
+      "value": null
+    },
+    {
+      "fixed_risk_increment": 0.2,
+      "operator": "equals",
+      "signal_id": "logic_consistent",
+      "source_column": "logic_item",
+      "unit": null,
+      "value": 1
+    },
+    {
+      "fixed_risk_increment": 0.25,
+      "operator": "identity",
+      "signal_id": "duplicate_cluster_size",
+      "source_column": "dupe_cluster",
+      "unit": null,
+      "value": null
+    }
+  ],
+  "source_input_hashes": {
+    "claims_sha256": "641a759a3964464dba59f97d7955af38a4fff616fbe5199d7d5cf9a09d434bf8",
+    "codebook_sha256": "3e08cc72cb6f3cdb29256dab308bc07014c2b9988bfb7021c389e05a0d346272",
+    "responses_sha256": "7b5c677c9daa5606a4288a710d18706216c3b317d940183d7204b3b969b975e4"
+  }
+}

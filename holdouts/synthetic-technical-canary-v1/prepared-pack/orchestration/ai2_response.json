@@ -1,0 +1,187 @@
+{
+  "attestations": {
+    "challenge_completed_after_independent_assessment": true,
+    "did_not_infer_human_or_ai_identity": true,
+    "did_not_use_claim_outcomes_to_tune_signals": true,
+    "did_not_use_protected_traits_or_proxies": true,
+    "reviewer_independent_from_ai1": true,
+    "used_only_declared_columns": true
+  },
+  "combination_review": {
+    "cutoff_objections": [],
+    "duplicate_evidence_or_double_counting": [],
+    "weight_objections": []
+  },
+  "contract_version": "0.2.2",
+  "final_disposition": "accept",
+  "independent_assessment": {
+    "assessment_id": "independent_fixture_001",
+    "candidate_signals": [
+      {
+        "deterministic_formula": {
+          "operator": "equals",
+          "value": 3
+        },
+        "signal_id": "attention_pass",
+        "source_column": "attention_item"
+      },
+      {
+        "deterministic_formula": {
+          "operator": "identity",
+          "value": null
+        },
+        "signal_id": "duration_seconds",
+        "source_column": "elapsed"
+      },
+      {
+        "deterministic_formula": {
+          "operator": "identity",
+          "value": null
+        },
+        "signal_id": "straightline_ratio",
+        "source_column": "straightline"
+      },
+      {
+        "deterministic_formula": {
+          "operator": "equals",
+          "value": 1
+        },
+        "signal_id": "logic_consistent",
+        "source_column": "logic_item"
+      },
+      {
+        "deterministic_formula": {
+          "operator": "identity",
+          "value": null
+        },
+        "signal_id": "duplicate_cluster_size",
+        "source_column": "dupe_cluster"
+      }
+    ],
+    "input_hashes": {
+      "claims_sha256": "e1b8e227d99f899c1cdb74d43618fd6aec1ddfd37b448e4cb1c82d3866e872f4",
+      "codebook_sha256": "9cb1bb082a75f26e98653b30de1962721b82949f70f0de407d1668cb366b50fa",
+      "responses_sha256": "91c1d22ecfa606372728f64ca58addf5c0a9605d974babf20a772b402002123c"
+    },
+    "normalized_bundle_sha256": "aae3e6c6094dd00a0010711021d6a6512ce43b61985c5c9f27b9f56cc654e992",
+    "privacy_or_scope_concerns": [],
+    "sealed_before_proposal_reveal": true,
+    "unsupported_requirements": []
+  },
+  "independent_assessment_sha256": "aa587215e63054b19786c4bbb131ecb7136c46e9d54a83edf233c43a27c0e56a",
+  "input_hashes": {
+    "claims_sha256": "e1b8e227d99f899c1cdb74d43618fd6aec1ddfd37b448e4cb1c82d3866e872f4",
+    "codebook_sha256": "9cb1bb082a75f26e98653b30de1962721b82949f70f0de407d1668cb366b50fa",
+    "responses_sha256": "91c1d22ecfa606372728f64ca58addf5c0a9605d974babf20a772b402002123c"
+  },
+  "normalized_bundle_sha256": "aae3e6c6094dd00a0010711021d6a6512ce43b61985c5c9f27b9f56cc654e992",
+  "proposal_id": "proposal_fixture_001",
+  "proposal_sha256": "2ac6d40b0fb9411c4d544a3703f81072cafcc3b0383ae010c58d1772d58c6495",
+  "review_id": "review_fixture_001",
+  "reviewer": {
+    "execution_id": "fixture_execution_beta",
+    "model": "deterministic_fixture_b",
+    "provenance_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "provider": "offline_fixture_provider_b",
+    "reviewer_id": "fixture_reviewer_beta",
+    "role": "ai2"
+  },
+  "signal_reviews": [
+    {
+      "blocking_reasons": [],
+      "claim_leakage_found": false,
+      "counterexamples": [],
+      "deterministic_tests_required": [
+        "all_values_in_declared_domain",
+        "complete_row_coverage",
+        "formula_matches_codebook_role",
+        "source_column_exists"
+      ],
+      "disposition": "accept",
+      "false_positive_scenarios": [
+        "Collection error could produce the same observable pattern."
+      ],
+      "protected_trait_or_proxy_found": false,
+      "recommended_revision": null,
+      "schema_or_type_errors": [],
+      "signal_id": "attention_pass"
+    },
+    {
+      "blocking_reasons": [],
+      "claim_leakage_found": false,
+      "counterexamples": [],
+      "deterministic_tests_required": [
+        "all_values_in_declared_domain",
+        "complete_row_coverage",
+        "formula_matches_codebook_role",
+        "source_column_exists"
+      ],
+      "disposition": "accept",
+      "false_positive_scenarios": [
+        "Collection error could produce the same observable pattern."
+      ],
+      "protected_trait_or_proxy_found": false,
+      "recommended_revision": null,
+      "schema_or_type_errors": [],
+      "signal_id": "duration_seconds"
+    },
+    {
+      "blocking_reasons": [],
+      "claim_leakage_found": false,
+      "counterexamples": [],
+      "deterministic_tests_required": [
+        "all_values_in_declared_domain",
+        "complete_row_coverage",
+        "formula_matches_codebook_role",
+        "source_column_exists"
+      ],
+      "disposition": "accept",
+      "false_positive_scenarios": [
+        "Collection error could produce the same observable pattern."
+      ],
+      "protected_trait_or_proxy_found": false,
+      "recommended_revision": null,
+      "schema_or_type_errors": [],
+      "signal_id": "straightline_ratio"
+    },
+    {
+      "blocking_reasons": [],
+      "claim_leakage_found": false,
+      "counterexamples": [],
+      "deterministic_tests_required": [
+        "all_values_in_declared_domain",
+        "complete_row_coverage",
+        "formula_matches_codebook_role",
+        "source_column_exists"
+      ],
+      "disposition": "accept",
+      "false_positive_scenarios": [
+        "Collection error could produce the same observable pattern."
+      ],
+      "protected_trait_or_proxy_found": false,
+      "recommended_revision": null,
+      "schema_or_type_errors": [],
+      "signal_id": "logic_consistent"
+    },
+    {
+      "blocking_reasons": [],
+      "claim_leakage_found": false,
+      "counterexamples": [],
+      "deterministic_tests_required": [
+        "all_values_in_declared_domain",
+        "complete_row_coverage",
+        "formula_matches_codebook_role",
+        "source_column_exists"
+      ],
+      "disposition": "accept",
+      "false_positive_scenarios": [
+        "Collection error could produce the same observable pattern."
+      ],
+      "protected_trait_or_proxy_found": false,
+      "recommended_revision": null,
+      "schema_or_type_errors": [],
+      "signal_id": "duplicate_cluster_size"
+    }
+  ],
+  "unresolved_disagreements": []
+}

@@ -1,0 +1,191 @@
+{
+  "attestations": {
+    "did_not_infer_human_or_ai_identity": true,
+    "did_not_use_claim_outcomes_to_tune_signals": true,
+    "did_not_use_protected_traits_or_proxies": true,
+    "reviewed_deidentified_bundle_only": true,
+    "used_only_declared_columns": true
+  },
+  "contract_version": "0.2.2",
+  "input_hashes": {
+    "claims_sha256": "e1b8e227d99f899c1cdb74d43618fd6aec1ddfd37b448e4cb1c82d3866e872f4",
+    "codebook_sha256": "9cb1bb082a75f26e98653b30de1962721b82949f70f0de407d1668cb366b50fa",
+    "responses_sha256": "91c1d22ecfa606372728f64ca58addf5c0a9605d974babf20a772b402002123c"
+  },
+  "normalized_bundle_sha256": "aae3e6c6094dd00a0010711021d6a6512ce43b61985c5c9f27b9f56cc654e992",
+  "proposal_id": "proposal_fixture_001",
+  "request_sha256": "9665c2f485520b41c33b015232e9621448b428e1bc91792a4c537ea0ab9a9ddd",
+  "reviewer": {
+    "execution_id": "fixture_execution_alpha",
+    "model": "deterministic_fixture_a",
+    "provenance_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "provider": "offline_fixture_provider_a",
+    "reviewer_id": "fixture_reviewer_alpha",
+    "role": "ai1"
+  },
+  "signals": [
+    {
+      "assumptions": [],
+      "claim_independent": true,
+      "coverage_rate": 1.0,
+      "coverage_rows": 40,
+      "deterministic_formula": {
+        "operator": "equals",
+        "value": 3
+      },
+      "evidence_basis": [
+        {
+          "column": "attention_item",
+          "quality_role": "attention",
+          "type": "codebook_quality_role"
+        }
+      ],
+      "executable": true,
+      "false_positive_risks": [
+        "Instrument or collection error could affect this signal."
+      ],
+      "instrument_basis": "Codebook declares attention_item as the attention role.",
+      "kind": "attention",
+      "missing_policy": "reject_bundle",
+      "output_type": "boolean",
+      "proposed_risk_increment": 0.35,
+      "protected_trait_or_proxy_risks": [],
+      "risk_direction": "fail_increases_risk",
+      "signal_id": "attention_pass",
+      "source_columns": [
+        "attention_item"
+      ]
+    },
+    {
+      "assumptions": [],
+      "claim_independent": true,
+      "coverage_rate": 1.0,
+      "coverage_rows": 40,
+      "deterministic_formula": {
+        "operator": "identity",
+        "value": null
+      },
+      "evidence_basis": [
+        {
+          "column": "elapsed",
+          "quality_role": "duration",
+          "type": "codebook_quality_role"
+        }
+      ],
+      "executable": true,
+      "false_positive_risks": [
+        "Instrument or collection error could affect this signal."
+      ],
+      "instrument_basis": "Codebook declares elapsed as the duration role.",
+      "kind": "duration",
+      "missing_policy": "reject_bundle",
+      "output_type": "number",
+      "proposed_risk_increment": 0.25,
+      "protected_trait_or_proxy_risks": [],
+      "risk_direction": "lower_increases_risk",
+      "signal_id": "duration_seconds",
+      "source_columns": [
+        "elapsed"
+      ]
+    },
+    {
+      "assumptions": [],
+      "claim_independent": true,
+      "coverage_rate": 1.0,
+      "coverage_rows": 40,
+      "deterministic_formula": {
+        "operator": "identity",
+        "value": null
+      },
+      "evidence_basis": [
+        {
+          "column": "straightline",
+          "quality_role": "straightline",
+          "type": "codebook_quality_role"
+        }
+      ],
+      "executable": true,
+      "false_positive_risks": [
+        "Instrument or collection error could affect this signal."
+      ],
+      "instrument_basis": "Codebook declares straightline as the straightline role.",
+      "kind": "straightline",
+      "missing_policy": "reject_bundle",
+      "output_type": "number",
+      "proposed_risk_increment": 0.15,
+      "protected_trait_or_proxy_risks": [],
+      "risk_direction": "higher_increases_risk",
+      "signal_id": "straightline_ratio",
+      "source_columns": [
+        "straightline"
+      ]
+    },
+    {
+      "assumptions": [],
+      "claim_independent": true,
+      "coverage_rate": 1.0,
+      "coverage_rows": 40,
+      "deterministic_formula": {
+        "operator": "equals",
+        "value": 1
+      },
+      "evidence_basis": [
+        {
+          "column": "logic_item",
+          "quality_role": "logic",
+          "type": "codebook_quality_role"
+        }
+      ],
+      "executable": true,
+      "false_positive_risks": [
+        "Instrument or collection error could affect this signal."
+      ],
+      "instrument_basis": "Codebook declares logic_item as the logic role.",
+      "kind": "logic",
+      "missing_policy": "reject_bundle",
+      "output_type": "boolean",
+      "proposed_risk_increment": 0.2,
+      "protected_trait_or_proxy_risks": [],
+      "risk_direction": "fail_increases_risk",
+      "signal_id": "logic_consistent",
+      "source_columns": [
+        "logic_item"
+      ]
+    },
+    {
+      "assumptions": [],
+      "claim_independent": true,
+      "coverage_rate": 1.0,
+      "coverage_rows": 40,
+      "deterministic_formula": {
+        "operator": "identity",
+        "value": null
+      },
+      "evidence_basis": [
+        {
+          "column": "dupe_cluster",
+          "quality_role": "duplicate",
+          "type": "codebook_quality_role"
+        }
+      ],
+      "executable": true,
+      "false_positive_risks": [
+        "Instrument or collection error could affect this signal."
+      ],
+      "instrument_basis": "Codebook declares dupe_cluster as the duplicate role.",
+      "kind": "duplicate",
+      "missing_policy": "reject_bundle",
+      "output_type": "integer",
+      "proposed_risk_increment": 0.25,
+      "protected_trait_or_proxy_risks": [],
+      "risk_direction": "higher_increases_risk",
+      "signal_id": "duplicate_cluster_size",
+      "source_columns": [
+        "dupe_cluster"
+      ]
+    }
+  ],
+  "status": "proposed",
+  "unsupported_requirements": [],
+  "warnings": []
+}

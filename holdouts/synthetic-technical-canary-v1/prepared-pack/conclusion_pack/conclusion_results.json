@@ -1,0 +1,61 @@
+[
+  {
+    "claim": {
+      "category": "A",
+      "column": "preference",
+      "domain": "product_research",
+      "id": "concept_a_leads",
+      "label": "Concept A is preferred by a majority",
+      "threshold": 0.5,
+      "type": "category_share_above"
+    },
+    "claim_id": "concept_a_leads",
+    "flip_after_excluding": 10,
+    "inclusive_value": 0.5,
+    "label": "Concept A is preferred by a majority",
+    "max_value": 0.6666666666666666,
+    "min_value": 0.5,
+    "scenarios": [
+      {
+        "excluded": 0,
+        "interval_95_high": 0.6480072120290025,
+        "interval_95_low": 0.35199278797099753,
+        "interval_spans_threshold": true,
+        "margin": 0.0,
+        "responses": 40,
+        "risk_cutoff": null,
+        "scenario": "inclusive",
+        "supports_claim": false,
+        "threshold": 0.5,
+        "value": 0.5
+      },
+      {
+        "excluded": 10,
+        "interval_95_high": 0.807697044731538,
+        "interval_95_low": 0.48779725813830266,
+        "interval_spans_threshold": true,
+        "margin": 0.16666666666666663,
+        "responses": 30,
+        "risk_cutoff": 0.65,
+        "scenario": "moderate",
+        "supports_claim": true,
+        "threshold": 0.5,
+        "value": 0.6666666666666666
+      },
+      {
+        "excluded": 10,
+        "interval_95_high": 0.807697044731538,
+        "interval_95_low": 0.48779725813830266,
+        "interval_spans_threshold": true,
+        "margin": 0.16666666666666663,
+        "responses": 30,
+        "risk_cutoff": 0.35,
+        "scenario": "conservative",
+        "supports_claim": true,
+        "threshold": 0.5,
+        "value": 0.6666666666666666
+      }
+    ],
+    "verdict": "FLIPS"
+  }
+]

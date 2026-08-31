@@ -1,0 +1,85 @@
+name: Freeze sanitized holdout package
+
+on:
+  workflow_dispatch:
+    inputs:
+      package_id:
+        description: Registered sanitized holdout package ID
+        required: true
+        type: string
+      ledger_holdout_id:
+        description: Immutable holdout campaign ID
+        required: true
+        type: string
+      expected_commit_sha:
+        description: Reviewed 40-hex commit selected for this immutable ref
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  freeze:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    env:
+      PACKAGE_ID: ${{ inputs.package_id }}
+      LEDGER_HOLDOUT_ID: ${{ inputs.ledger_holdout_id }}
+      EXPECTED_COMMIT_SHA: ${{ inputs.expected_commit_sha }}
+      JOB_PROFILE: conclusion_survival_pack_v1
+    steps:
+      - name: Check out the attested commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Set up the locked Python runtime
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: 3.12.10
+          cache: ""
+
+      - name: Validate dispatch identities and exact commit
+        shell: pwsh
+        run: |
+          python -E -S -s -B -c "import os,re; ident=re.compile(r'^[a-z0-9][a-z0-9._-]{2,127}$'); commit=re.compile(r'^[0-9a-f]{40}$'); expected=os.environ['EXPECTED_COMMIT_SHA']; actual=os.environ['GITHUB_SHA']; assert ident.fullmatch(os.environ['PACKAGE_ID']) and ident.fullmatch(os.environ['LEDGER_HOLDOUT_ID']); assert commit.fullmatch(expected) and expected == actual"
+
+      - name: Build deterministic freeze evidence
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path receipts -ErrorAction Stop | Out-Null
+          $nonce = python -E -S -s -B -c "import secrets; print(secrets.token_hex(32))"
+          $created = python -E -S -s -B -c "from datetime import datetime,timezone; print(datetime.now(timezone.utc).isoformat(timespec='microseconds').replace('+00:00','Z'))"
+          python -E -S -s -B engine/build_trusted_execution_archive.py freeze `
+            --pack-dir "holdouts/$env:PACKAGE_ID/prepared-pack" `
+            --output-zip receipts/freeze.evidence.zip `
+            --runner tools/run_frozen_holdout.py `
+            --dependency-lock requirements.lock `
+            --runtime-lock runtime-lock.json `
+            --claim-request "holdouts/$env:PACKAGE_ID/request.json" `
+            --job-profile $env:JOB_PROFILE `
+            --package-id $env:PACKAGE_ID `
+            --ledger-holdout-id $env:LEDGER_HOLDOUT_ID `
+            --workflow-commit-sha $env:GITHUB_SHA `
+            --freeze-nonce-hex $nonce `
+            --created-at $created
+          $digest = (Get-FileHash -Algorithm SHA256 receipts/freeze.evidence.zip).Hash.ToLowerInvariant()
+          "freeze_sha256=$digest" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "### Freeze SHA-256`n`n$digest" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+        id: build
+
+      - name: Attest the exact freeze ZIP
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be
+        with:
+          subject-path: receipts/freeze.evidence.zip
+
+      - name: Preserve the freeze ZIP
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: freeze-${{ inputs.package_id }}
+          path: receipts/freeze.evidence.zip
+          if-no-files-found: error
+          retention-days: 30

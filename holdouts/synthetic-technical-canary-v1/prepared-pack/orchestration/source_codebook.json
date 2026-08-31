@@ -1,0 +1,80 @@
+[
+  {
+    "allowed_values": {
+      "max": 5,
+      "min": 1
+    },
+    "column": "attention_item",
+    "data_type": "integer",
+    "expected_answer": 3,
+    "label": "Instructed response check",
+    "quality_role": "attention",
+    "reverse_keyed": false,
+    "unit": null
+  },
+  {
+    "allowed_values": {
+      "max": 3600,
+      "min": 0
+    },
+    "column": "elapsed",
+    "data_type": "number",
+    "expected_answer": null,
+    "label": "Completion duration in seconds",
+    "quality_role": "duration",
+    "reverse_keyed": false,
+    "unit": "seconds"
+  },
+  {
+    "allowed_values": {
+      "max": 1,
+      "min": 0
+    },
+    "column": "straightline",
+    "data_type": "number",
+    "expected_answer": null,
+    "label": "Declared straightline ratio",
+    "quality_role": "straightline",
+    "reverse_keyed": false,
+    "unit": null
+  },
+  {
+    "allowed_values": {
+      "max": 1,
+      "min": 0
+    },
+    "column": "logic_item",
+    "data_type": "integer",
+    "expected_answer": 1,
+    "label": "Declared consistency check",
+    "quality_role": "logic",
+    "reverse_keyed": false,
+    "unit": null
+  },
+  {
+    "allowed_values": {
+      "max": 100,
+      "min": 1
+    },
+    "column": "dupe_cluster",
+    "data_type": "integer",
+    "expected_answer": null,
+    "label": "Exact duplicate cluster size",
+    "quality_role": "duplicate",
+    "reverse_keyed": false,
+    "unit": null
+  },
+  {
+    "allowed_values": [
+      "A",
+      "B"
+    ],
+    "column": "preference",
+    "data_type": "category",
+    "expected_answer": null,
+    "label": "Product concept preference",
+    "quality_role": "none",
+    "reverse_keyed": false,
+    "unit": null
+  }
+]
