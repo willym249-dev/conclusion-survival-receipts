@@ -23,11 +23,13 @@ not authenticated model-provider responses.
 - Protocol SHA-256:
   `237b5e4d834d9ba0d146fab6461aac7f4f367c292cf71db7089dfe1540ca60f1`
 
-The [live receipt](LIVE_EXECUTION_RECEIPT.md) preserves the cryptographically
-verified v2 triplet, its frozen ref-policy deviation, and why its pre-run status
-text could not be edited. That prior triplet does not authenticate the v3
-protocol/profile digests above; v3 requires its own fresh freeze, primary, and
-repeat attestations.
+The [live receipt](LIVE_EXECUTION_RECEIPT.md) records the fresh, fully verified
+v3 synthetic triplet for the exact protocol/profile digests above. The proof
+source remains pinned at commit
+`7baa981281e13edece8bdccc095d377cd7465ebe` and tag
+`receipt-v3-7baa9812`; the later evidence-publication commit does not move or
+rewrite that tag. The historical v2 triplet and its frozen ref-policy deviation
+remain disclosed separately in the receipt.
 
 ## Proof order
 
@@ -43,5 +45,7 @@ repeat attestations.
    workflow identities, with distinct run IDs, digests, nonces, and timestamps.
 
 A successful triplet proves the technical receipt path for these exact bytes.
-It does not prove a customer need, buyer demand, product readiness, a generic
-holdout pass, delivery, payment, deployment, profit, or revenue.
+The preserved subjects, signed bundles, trusted root, and machine result are
+under `receipts/receipt-v3-7baa9812/`. It does not prove a customer need,
+buyer demand, product readiness, a generic holdout pass, delivery, payment,
+deployment, profit, or revenue.

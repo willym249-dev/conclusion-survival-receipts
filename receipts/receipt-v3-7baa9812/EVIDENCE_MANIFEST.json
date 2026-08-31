@@ -1,0 +1,51 @@
+{
+  "schema": "csp_public_evidence_manifest_v1",
+  "created_at": "2026-08-31T18:42:01.4887679-04:00",
+  "repository": "willym249-dev/conclusion-survival-receipts",
+  "proof_commit_sha": "7baa981281e13edece8bdccc095d377cd7465ebe",
+  "proof_source_ref": "refs/tags/receipt-v3-7baa9812",
+  "publication_scope": "post-proof evidence copy; these files are not claimed to be inputs to the attested proof commit",
+  "trusted_root_note": "Reproducibility material only. Colocation does not authenticate a trust root; establish trust independently or use the official GitHub CLI trust path.",
+  "evidence_files": [
+    {
+      "path": "LIVE_TRIPLET_VERIFICATION.json",
+      "bytes": 27669,
+      "sha256": "a52a37b2d9fc32c662340d082ffd2b46eb2b19e6122be0387393468857bc2221"
+    },
+    {
+      "path": "bundles/freeze.attestation.jsonl",
+      "bytes": 12135,
+      "sha256": "341e2ae6dd447fd0db883a52e45f8562152f26e002d2d78d953e6752b39fa5df"
+    },
+    {
+      "path": "bundles/primary.attestation.jsonl",
+      "bytes": 12159,
+      "sha256": "48ba342e4d8d5e6c9d6e3a5c2606777c546a261c526701f950a38923f9c3f5f4"
+    },
+    {
+      "path": "bundles/repeat.attestation.jsonl",
+      "bytes": 12065,
+      "sha256": "a32f132cfd833a8bc1c8ecf65f43e818c3ca8487b81c6518125163d90db04411"
+    },
+    {
+      "path": "subjects/freeze.evidence.zip",
+      "bytes": 150762,
+      "sha256": "bdee8738836ba482ebca4fbda6ee147bb85315ceeaff56e0adda73379cc1569d"
+    },
+    {
+      "path": "subjects/primary.run.evidence.zip",
+      "bytes": 465327,
+      "sha256": "fed1c209c0a33f0bc8c003ad2a97989dbd51a707f61dc092c9c26639d2ea9cba"
+    },
+    {
+      "path": "subjects/repeat.run.evidence.zip",
+      "bytes": 465327,
+      "sha256": "068c8685a35050fb65caab6d594737b67c4fed12d29c5c5eafc6aefa0467ae9a"
+    },
+    {
+      "path": "trusted_root.jsonl",
+      "bytes": 34634,
+      "sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c"
+    }
+  ]
+}
